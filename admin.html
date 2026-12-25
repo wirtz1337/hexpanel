@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letha Client — Admin Paneli</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --glass: rgba(17, 23, 38, 0.78);
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #06b6d4;
+      --accent2: #3b82f6;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #10b981;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: radial-gradient(circle at top right, #101b2e 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; padding: 24px; }
+    .container { max-width: 1140px; margin: 0 auto; }
+    .login-box {
+      max-width: 390px; margin: 90px auto; background: var(--glass);
+      backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 21px; font-weight: 800; letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #22d3ee, #60a5fa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    h2 { font-size: 15px; margin-bottom: 14px; color: #22d3ee; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(7, 9, 15, 0.75); color: var(--text); outline: none; font-size: 13px;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button { padding: 9px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #041016; width: 100%; }
+    .btn-sm { padding: 5px 9px; font-size: 12px; margin-right: 4px; }
+    .btn-copy { background: rgba(6,182,212,0.15); color: #22d3ee; border: 1px solid rgba(6,182,212,0.25); }
+    .btn-ok { background: rgba(16,185,129,0.15); color: #34d399; }
+    .btn-warn { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .btn-err { background: rgba(239,68,68,0.15); color: #f87171; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat {
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .stat span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .stat strong { font-size: 22px; color: var(--text); }
+    .panel {
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px;
+    }
+    .row-flex { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+    .row-flex > * { flex: 1; min-width: 140px; }
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .filter-bar input { max-width: 280px; }
+    .pill { background: rgba(255,255,255,0.06); color: var(--muted); border: 1px solid var(--border); padding: 7px 12px; font-size: 12px; }
+    .pill.active { background: rgba(6,182,212,0.18); color: #22d3ee; border-color: rgba(6,182,212,0.4); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 10px; flex-wrap: wrap; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    a { color: var(--accent); text-decoration: none; font-size: 13px; }
+    .toast-box { position: fixed; right: 20px; bottom: 20px; z-index: 99; display: flex; flex-direction: column; gap: 8px; }
+    .toast {
+      padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      background: rgba(17, 23, 38, 0.96); border: 1px solid var(--border); color: var(--text);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .toast.ok { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+    .toast.err { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 90; padding: 20px;
+    }
+    .modal {
+      width: 100%; max-width: 480px; background: #111726; border: 1px solid var(--border);
+      border-radius: 14px; padding: 22px; box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+    }
+    .meta-row { display: flex; justify-content: space-between; font-size: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .meta-row span { color: var(--muted); }
+    .meta-row code { color: #22d3ee; word-break: break-all; text-align: right; }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="login-box">
+    <h1 style="margin-bottom:18px;">LETHA ADMIN</h1>
+    <div class="field">
+      <label for="adminPass">Admin Sifresi</label>
+      <input id="adminPass" type="password" placeholder="Sifreyi girin" onkeydown="if(event.key==='Enter') login()" />
+    </div>
+    <button class="btn-primary" onclick="login()">Giris Yap</button>
+    <p id="loginErr" style="color:#ef4444;font-size:13px;margin-top:10px;"></p>
+  </div>
+
+  <div id="dashView" class="container" style="display:none;">
+    <div class="topbar">
+      <h1>LETHA CLIENT — YONETIM</h1>
+      <div class="top-actions">
+        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input id="autoRefresh" type="checkbox" style="width:auto;margin:0;" onchange="toggleAutoRefresh()" /> Otomatik Yenile (10sn)
+        </label>
+        <button class="btn-sm btn-copy" onclick="exportBackup()">JSON Yedek Indir</button>
+        <a href="index.html">Musteri Paneli</a>
+        <button class="btn-sm btn-err" onclick="logout()">Cikis</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><span>Toplam Key</span><strong id="sTotal">0</strong></div>
+      <div class="stat"><span>Aktif</span><strong id="sActive">0</strong></div>
+      <div class="stat"><span>Bosta</span><strong id="sIdle">0</strong></div>
+      <div class="stat"><span>Banli</span><strong id="sBanned">0</strong></div>
+      <div class="stat"><span>Bugun Basarili / Hatali</span><strong id="sToday">0 / 0</strong></div>
+    </div>
+
+    <div class="panel">
+      <h2>Yeni Key Olustur</h2>
+      <div class="row-flex">
+        <div class="field"><label>Gun (0 = Sinirsiz)</label><input id="cDays" type="number" value="30" /></div>
+        <div class="field"><label>Saat (Deneme)</label><input id="cHours" type="number" value="0" /></div>
+        <div class="field"><label>Dakika (Deneme)</label><input id="cMinutes" type="number" value="0" /></div>
+        <div class="field"><label>Key Tipi</label>
+          <select id="cOneTime">
+            <option value="false">Normal Key</option>
+            <option value="true">Tek Seferlik Key</option>
+          </select>
+        </div>
+        <div class="field"><label>Not (Musteri Adi)</label><input id="cNote" type="text" placeholder="Orn: Ahmet" /></div>
+        <div class="field" style="max-width:150px;"><button class="btn-primary" style="height:38px;" onclick="createKey()">Olustur</button></div>
+      </div>
+
+      <h2 style="margin-top:14px;">Toplu Key Olustur (.txt Indir)</h2>
+      <div class="row-flex">
+        <div class="field"><label>Adet (1-100)</label><input id="bCount" type="number" value="10" min="1" max="100" /></div>
+        <div class="field"><label>Gun (0 = Sinirsiz)</label><input id="bDays" type="number" value="30" min="0" /></div>
+        <div class="field"><label>Ortak Not</label><input id="bNote" type="text" placeholder="Orn: Bayi-1" /></div>
+        <div class="field" style="max-width:170px;"><button class="btn-primary" style="height:38px;" onclick="createBulk()">Toplu Uret (.txt)</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Sunucu Ayarlari</h2>
+      <div class="row-flex">
+        <div class="field"><label>Minimum Loader Surumu</label><input id="cfgMinVer" type="text" placeholder="2.4.0" /></div>
+        <div class="field"><label>Bakim Mesaji</label><input id="cfgMaintMsg" type="text" placeholder="Sistem bakimda." /></div>
+        <div class="field"><label>Bakim Modu</label>
+          <select id="cfgMaint">
+            <option value="false">Bakim: Kapali</option>
+            <option value="true">Bakim: Acik</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Duyuru Mesaji</label><input id="cfgAnnounce" type="text" placeholder="Loader acilisinda gorunecek mesaj" /></div>
+      <div class="field"><label>Indirilecek 1. Dosya URL</label><input id="cfgDlUrl" type="text" placeholder="https://..." /></div>
+      <div class="field"><label>Indirilecek 2. Dosya URL (Opsiyonel)</label><input id="cfgDlUrl2" type="text" placeholder="https://... (bos birakilabilir)" /></div>
+      <div class="field"><label>Guncel Loader URL (Oto-Guncelleyici)</label><input id="cfgUpdUrl" type="text" placeholder="https://..." /></div>
+      <button class="btn-primary" style="max-width:200px;margin-top:4px;" onclick="saveConfig()">Ayarlari Kaydet</button>
+    </div>
+
+    <div class="panel" style="overflow-x:auto;">
+      <h2>Key Listesi</h2>
+      <div class="filter-bar">
+        <input id="searchBox" type="text" placeholder="Key veya musteri ara..." oninput="renderKeys()" />
+        <button class="pill active" onclick="setFilter('all', this)">Tumu</button>
+        <button class="pill" onclick="setFilter('active', this)">Aktif</button>
+        <button class="pill" onclick="setFilter('idle', this)">Bosta</button>
+        <button class="pill" onclick="setFilter('expired', this)">Suresi Doldu</button>
+        <button class="pill" onclick="setFilter('banned', this)">Banli</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Key</th><th>Tip/Sure</th><th>Durum</th><th>HWID</th><th>Not</th><th>Islemler</th></tr>
+        </thead>
+        <tbody id="keysBody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel" style="overflow-x:auto;">
+      <h2>Son Girisler (Canli Log)</h2>
+      <table>
+        <thead>
+          <tr><th>Saat</th><th>Sonuc</th><th>Key</th><th>Bilgisayar Adi</th><th>IP</th><th>Detay</th></tr>
+        </thead>
+        <tbody id="logsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="detailModalBg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;" id="mKeyTitle">Key Detay</h2>
+        <button class="btn-sm btn-err" onclick="closeModal()">Kapat</button>
+      </div>
+      <div class="meta-row"><span>Tam HWID</span><code id="mHwid">-</code></div>
+      <div class="meta-row"><span>Olusturulma</span><strong id="mCreated">-</strong></div>
+      <div class="meta-row"><span>Ilk Kullanim</span><strong id="mActivated">-</strong></div>
+      <div class="meta-row" style="margin-bottom:14px;"><span>Bitis</span><strong id="mExpires">-</strong></div>
+
+      <div class="field"><label>Musteri Notu</label><input id="mNote" type="text" placeholder="Not..." /></div>
+      <button class="btn-primary" style="margin-bottom:12px;" onclick="saveModalNote()">Notu Kaydet</button>
+
+      <div class="field"><label>Ban Sebebi (Opsiyonel)</label><input id="mBanReason" type="text" placeholder="Sebep yaz..." /></div>
+      <button class="btn-sm btn-err" style="width:100%;padding:10px;" onclick="banFromModal()">Sebeple Banla / Dondur</button>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    const API_BASE = 'https://rampart-key-server.onrender.com';
+    let pass = sessionStorage.getItem('letha_admin_pass') || '';
+    let allKeys = [];
+    let currentFilter = 'all';
+    let refreshTimer = null;
+
+    if (pass) loadOverview();
+
+    function toast(msg, type = 'ok') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function toggleAutoRefresh() {
+      if (refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+      if (document.getElementById('autoRefresh').checked) {
+        refreshTimer = setInterval(loadOverview, 10000);
+        toast('Otomatik yenileme acildi (10sn).', 'ok');
+      }
+    }
+
+    async function login() {
+      pass = document.getElementById('adminPass').value;
+      const res = await fetch(`${API_BASE}/api/admin/login`, {
+        method: 'POST',
+        headers: { 'X-Admin-Password': pass }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        document.getElementById('loginErr').textContent = data.message || 'Hatali sifre.';
+        return;
+      }
+      sessionStorage.setItem('letha_admin_pass', pass);
+      loadOverview();
+    }
+
+    function logout() {
+      sessionStorage.removeItem('letha_admin_pass');
+      location.reload();
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      renderKeys();
+    }
+
+    function copyKey(key) {
+      navigator.clipboard.writeText(key);
+      toast(`${key} kopyalandi.`, 'ok');
+    }
+
+    function isExpiredOrUsed(k) {
+      if (k.oneTime && k.usedOnce) return true;
+      if (k.expiresAt && new Date(k.expiresAt).getTime() < Date.now()) return true;
+      return false;
+    }
+
+    function renderKeys() {
+      const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+      const filtered = allKeys.filter(k => {
+        const exp = isExpiredOrUsed(k);
+        if (currentFilter === 'active' && (k.banned || exp || !k.hwid)) return false;
+        if (currentFilter === 'idle' && (k.banned || exp || k.hwid)) return false;
+        if (currentFilter === 'expired' && (k.banned || !exp)) return false;
+        if (currentFilter === 'banned' && !k.banned) return false;
+        if (q && !k.key.toLowerCase().includes(q) && !(k.note || '').toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tb = document.getElementById('keysBody');
+      tb.innerHTML = filtered.map(k => {
+        const exp = isExpiredOrUsed(k);
+        const dur = k.oneTime
+          ? '1-Sefer'
+          : (k.durationMinutes > 0 && k.durationHours === 0 && k.durationDays === 0)
+            ? `${k.durationMinutes}dk`
+            : (k.durationHours > 0 ? `${k.durationHours}sa${k.durationMinutes ? ` ${k.durationMinutes}dk` : ''}` : (k.durationDays > 0 ? `${k.durationDays}g` : 'Sinirsiz'));
+        const st = k.banned
+          ? '<span style="color:#ef4444">BANLI</span>'
+          : exp
+            ? `<span style="color:#f59e0b">${k.oneTime && k.usedOnce ? 'Kullanildi' : 'Suresi Doldu'}</span>`
+            : (k.hwid ? '<span style="color:#10b981">Aktif</span>' : 'Bosta');
+        return `<tr>
+          <td><code style="cursor:pointer;color:#22d3ee;" onclick="openModal('${k.key}')">${k.key}</code></td>
+          <td>${dur}</td>
+          <td>${st}</td>
+          <td>${k.hwid ? 'Bagli' : '-'}</td>
+          <td>${k.note || '-'}</td>
+          <td>
+            <button class="btn-sm btn-copy" onclick="openModal('${k.key}')">Detay</button>
+            <button class="btn-sm btn-copy" onclick="copyKey('${k.key}')">Kopyala</button>
+            <button class="btn-sm btn-warn" onclick="keyAct('reset-hwid','${k.key}')">HWID</button>
+            <button class="btn-sm btn-ok" onclick="keyAct('extend','${k.key}')">+7g</button>
+            <button class="btn-sm btn-warn" onclick="keyAct('${k.banned ? 'unban' : 'ban'}','${k.key}')">${k.banned ? 'Ac' : 'Ban'}</button>
+            <button class="btn-sm btn-err" onclick="keyAct('delete','${k.key}')">Sil</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderLogs(logs) {
+      const lb = document.getElementById('logsBody');
+      if (!logs || logs.length === 0) {
+        lb.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Henuz kayit yok.</td></tr>';
+        return;
+      }
+      lb.innerHTML = logs.map(l => {
+        const t = l.time ? new Date(l.time).toLocaleTimeString('tr-TR') : '-';
+        const color = l.type === 'OK' ? '#10b981' : '#ef4444';
+        return `<tr>
+          <td>${t}</td>
+          <td><strong style="color:${color}">${l.type}</strong></td>
+          <td><code>${l.key}</code></td>
+          <td>${l.pcName}</td>
+          <td>${l.ip}</td>
+          <td>${l.detail || '-'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function loadOverview() {
+      const res = await fetch(`${API_BASE}/api/admin/overview`, {
+        headers: { 'X-Admin-Password': pass }
+      });
+      if (!res.ok) {
+        sessionStorage.removeItem('letha_admin_pass');
+        return;
+      }
+      const data = await res.json();
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashView').style.display = 'block';
+
+      document.getElementById('sTotal').textContent = data.stats.total;
+      document.getElementById('sActive').textContent = data.stats.active;
+      document.getElementById('sIdle').textContent = data.stats.idle;
+      document.getElementById('sBanned').textContent = data.stats.banned;
+      document.getElementById('sToday').textContent = `${data.stats.todaySuccess} / ${data.stats.todayFail}`;
+
+      document.getElementById('cfgMinVer').value = data.config.minVersion || '';
+      document.getElementById('cfgMaint').value = String(Boolean(data.config.maintenance));
+      document.getElementById('cfgMaintMsg').value = data.config.maintenanceMessage || '';
+      document.getElementById('cfgAnnounce').value = data.config.announcement || '';
+      document.getElementById('cfgDlUrl').value = data.config.downloadUrl || '';
+      document.getElementById('cfgDlUrl2').value = data.config.downloadUrl2 || '';
+      document.getElementById('cfgUpdUrl').value = data.config.updateUrl || '';
+
+      allKeys = data.keys || [];
+      renderKeys();
+      renderLogs(data.logs || []);
+    }
+
+    let modalKey = '';
+    function openModal(key) {
+      const k = allKeys.find(x => x.key === key);
+      if (!k) return;
+      modalKey = k.key;
+      document.getElementById('mKeyTitle').textContent = k.key;
+      document.getElementById('mHwid').textContent = k.hwid || 'Bagli degil';
+      document.getElementById('mCreated').textContent = k.createdAt ? new Date(k.createdAt).toLocaleString('tr-TR') : '-';
+      document.getElementById('mActivated').textContent = k.activatedAt ? new Date(k.activatedAt).toLocaleString('tr-TR') : 'Henuz yok';
+      document.getElementById('mExpires').textContent = k.expiresAt ? new Date(k.expiresAt).toLocaleString('tr-TR') : 'Sinirsiz';
+      document.getElementById('mNote').value = k.note || '';
+      document.getElementById('mBanReason').value = k.banReason || '';
+      document.getElementById('detailModalBg').style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('detailModalBg').style.display = 'none';
+    }
+    async function saveModalNote() {
+      await fetch(`${API_BASE}/api/admin/key-action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass },
+        body: JSON.stringify({ action: 'update-note', key: modalKey, note: document.getElementById('mNote').value })
+      });
+      toast('Not guncellendi.', 'ok');
+      closeModal();
+      loadOverview();
+    }
+    async function banFromModal() {
+      await fetch(`${API_BASE}/api/admin/key-action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass },
+        body: JSON.stringify({ action: 'ban', key: modalKey, reason: document.getElementById('mBanReason').value })
+      });
+      toast('Key banlandi.', 'ok');
+      closeModal();
+      loadOverview();
+    }
+
+    async function createKey() {
+      const days = Number(document.getElementById('cDays').value) || 0;
+      const hours = Number(document.getElementById('cHours').value) || 0;
+      const minutes = Number(document.getElementById('cMinutes').value) || 0;
+      const oneTime = document.getElementById('cOneTime').value === 'true';
+      const note = document.getElementById('cNote').value;
+      const res = await fetch(`${API_BASE}/api/admin/keys`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass },
+        body: JSON.stringify({ days, hours, minutes, oneTime, note })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok && data.key) toast(`Olusturuldu: ${data.key.key}`, 'ok');
+      else toast('Key olusturulamadi.', 'err');
+      loadOverview();
+    }
+
+    async function createBulk() {
+      const count = Number(document.getElementById('bCount').value) || 10;
+      const days = Number(document.getElementById('bDays').value) || 0;
+      const note = document.getElementById('bNote').value;
+      const res = await fetch(`${API_BASE}/api/admin/bulk-keys`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass },
+        body: JSON.stringify({ count, days, note })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok || !data.keys) return toast('Toplu key olusturulamadi.', 'err');
+
+      const txt = data.keys.map(k => k.key).join('\n');
+      const blob = new Blob([txt], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `keys_${data.keys.length}.txt`;
+      a.click();
+      toast(`${data.keys.length} key olusturuldu ve indirildi.`, 'ok');
+      loadOverview();
+    }
+
+    async function exportBackup() {
+      const res = await fetch(`${API_BASE}/api/admin/export`, {
+        headers: { 'X-Admin-Password': pass }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!data.ok) return toast('Yedek alinamadi.', 'err');
+      const blob = new Blob([JSON.stringify(data.data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'letha_backup.json';
+      a.click();
+      toast('Yedek indirildi.', 'ok');
+    }
+
+    async function keyAct(action, key) {
+      await fetch(`${API_BASE}/api/admin/key-action`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass },
+        body: JSON.stringify({ action, key, days: 7 })
+      });
+      toast('Islem uygulandi.', 'ok');
+      loadOverview();
+    }
+
+    async function saveConfig() {
+      await fetch(`${API_BASE}/api/admin/config`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Password': pass },
+        body: JSON.stringify({
+          minVersion: document.getElementById('cfgMinVer').value,
+          maintenance: document.getElementById('cfgMaint').value === 'true',
+          maintenanceMessage: document.getElementById('cfgMaintMsg').value,
+          announcement: document.getElementById('cfgAnnounce').value,
+          downloadUrl: document.getElementById('cfgDlUrl').value,
+          downloadUrl2: document.getElementById('cfgDlUrl2').value,
+          updateUrl: document.getElementById('cfgUpdUrl').value
+        })
+      });
+      toast('Ayarlar kaydedildi.', 'ok');
+      loadOverview();
+    }
+  </script>
+</body>
+</html>

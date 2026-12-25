@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Letha Client — Lisans & Durum Paneli</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --glass: rgba(17, 23, 38, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #06b6d4;
+      --accent2: #3b82f6;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #10b981;
+      --err: #ef4444;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.32;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .orb-1 { width: 380px; height: 380px; background: #06b6d4; top: -100px; left: -80px; }
+    .orb-2 { width: 420px; height: 420px; background: #6366f1; bottom: -120px; right: -80px; }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+    }
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      background: linear-gradient(90deg, #22d3ee, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .badge.online .dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .badge.online { color: #a7f3d0; border-color: rgba(16,185,129,0.3); }
+    .badge.maint .dot { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+    .badge.maint { color: #fde68a; border-color: rgba(245,158,11,0.35); }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    input {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(7, 9, 15, 0.7);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #041016;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      margin-top: 12px;
+    }
+    .btn-warn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      padding: 10px;
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat-card {
+      background: rgba(7, 9, 15, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-card.full { grid-column: span 2; }
+    .stat-card span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .stat-card strong { font-size: 15px; }
+    .stat-card.ok { border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.07); }
+    .stat-card.err { border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.07); }
+    .stat-card.warn { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.07); }
+
+    #resultBox { display: none; margin-top: 16px; }
+
+    .toast-box {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(17, 23, 38, 0.95);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      animation: slideIn 0.2s ease;
+    }
+    .toast.ok { border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+    .toast.err { border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="brand">
+          <h1>LETHA CLIENT</h1>
+          <p>Lisans Dogrulama & HWID Paneli</p>
+        </div>
+        <div id="sysBadge" class="badge">
+          <span class="dot"></span>
+          <span id="sysText">Kontrol ediliyor</span>
+        </div>
+      </div>
+
+      <label for="keyInput">Lisans Anahtari</label>
+      <input id="keyInput" type="text" placeholder="LETH-XXXX-XXXX-XXXX" onkeydown="if(event.key==='Enter') checkKey()" />
+      <button class="btn btn-primary" onclick="checkKey()">Key Sorgula</button>
+
+      <div id="resultBox">
+        <div class="status-grid">
+          <div id="cStatus" class="stat-card">
+            <span>Durum</span>
+            <strong id="rStatus">-</strong>
+          </div>
+          <div class="stat-card">
+            <span>HWID Kilidi</span>
+            <strong id="rHwid">-</strong>
+          </div>
+          <div class="stat-card full">
+            <span>Kalan Sure</span>
+            <strong id="rRemaining">-</strong>
+          </div>
+        </div>
+        <button id="btnReset" class="btn btn-warn" onclick="resetHwid()">HWID Sifirla (7 Gunde 1)</button>
+      </div>
+
+      <div class="actions-row">
+        <a id="btnLoader" class="btn btn-ghost" href="#" target="_blank" style="display:none;">Loader Indir</a>
+        <a class="btn btn-ghost" href="https://discord.com" target="_blank" id="btnDiscord">Discord Sunucusu</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    const API_BASE = 'https://rampart-key-server.onrender.com';
+    let currentKey = '';
+
+    function toast(msg, type = '') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3400);
+    }
+
+    async function loadSystemInfo() {
+      const badge = document.getElementById('sysBadge');
+      const text = document.getElementById('sysText');
+      try {
+        const res = await fetch(`${API_BASE}/api/public/info`);
+        const data = await res.json();
+        if (data.maintenance) {
+          badge.className = 'badge maint';
+          text.textContent = 'Bakimda';
+        } else {
+          badge.className = 'badge online';
+          text.textContent = 'Online';
+        }
+        if (data.updateUrl) {
+          const dl = document.getElementById('btnLoader');
+          dl.href = data.updateUrl;
+          dl.style.display = 'inline-block';
+        }
+      } catch {
+        badge.className = 'badge';
+        text.textContent = 'Ulasilamiyor';
+      }
+    }
+
+    async function checkKey() {
+      const key = document.getElementById('keyInput').value.trim();
+      if (!key) return toast('Lutfen lisans keyinizi girin.', 'err');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/public/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          document.getElementById('resultBox').style.display = 'none';
+          return toast(data.message || 'Key bulunamadi.', 'err');
+        }
+
+        currentKey = data.key;
+        document.getElementById('resultBox').style.display = 'block';
+
+        const cStatus = document.getElementById('cStatus');
+        const rStatus = document.getElementById('rStatus');
+        if (data.banned) {
+          cStatus.className = 'stat-card err';
+          rStatus.textContent = 'Banli';
+          rStatus.style.color = '#ef4444';
+        } else if (data.expired) {
+          cStatus.className = 'stat-card warn';
+          rStatus.textContent = 'Suresi Dolmus';
+          rStatus.style.color = '#f59e0b';
+        } else {
+          cStatus.className = 'stat-card ok';
+          rStatus.textContent = 'Aktif';
+          rStatus.style.color = '#10b981';
+        }
+
+        document.getElementById('rRemaining').textContent = data.remainingText;
+        document.getElementById('rHwid').textContent = data.hwidBound ? 'Bagli' : 'Bagli Degil';
+
+        const btnReset = document.getElementById('btnReset');
+        btnReset.disabled = !data.canResetHwid;
+        btnReset.textContent = data.canResetHwid
+          ? 'HWID Sifirla (7 Gunde 1)'
+          : (data.hwidBound ? 'HWID Sifirlama Beklemede' : 'HWID Zaten Bos');
+
+        if (data.updateUrl) {
+          const dl = document.getElementById('btnLoader');
+          dl.href = data.updateUrl;
+          dl.style.display = 'inline-block';
+        }
+        toast('Key bilgileri guncellendi.', 'ok');
+      } catch {
+        toast('Sunucuya baglanilamadi.', 'err');
+      }
+    }
+
+    async function resetHwid() {
+      if (!currentKey) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/public/reset-hwid`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key: currentKey })
+        });
+        const data = await res.json();
+        toast(data.message || 'Islem tamamlandi.', data.ok ? 'ok' : 'err');
+        if (data.ok) checkKey();
+      } catch {
+        toast('Baglanti hatasi.', 'err');
+      }
+    }
+
+    loadSystemInfo();
+  </script>
+</body>
+</html>
