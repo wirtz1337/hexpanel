@@ -161,6 +161,7 @@
       <div class="field"><label>Duyuru Mesaji</label><input id="cfgAnnounce" type="text" placeholder="Loader acilisinda gorunecek mesaj" /></div>
       <div class="field"><label>Indirilecek 1. Dosya URL</label><input id="cfgDlUrl" type="text" placeholder="https://..." /></div>
       <div class="field"><label>Indirilecek 2. Dosya URL (Opsiyonel)</label><input id="cfgDlUrl2" type="text" placeholder="https://... (bos birakilabilir)" /></div>
+      <div class="field"><label>Indirilecek 3. Dosya URL (Opsiyonel)</label><input id="cfgDlUrl3" type="text" placeholder="https://... (bos birakilabilir)" /></div>
       <div class="field"><label>Guncel Loader URL (Oto-Guncelleyici)</label><input id="cfgUpdUrl" type="text" placeholder="https://..." /></div>
       <button class="btn-primary" style="max-width:200px;margin-top:4px;" onclick="saveConfig()">Ayarlari Kaydet</button>
     </div>
@@ -366,6 +367,7 @@
       document.getElementById('cfgAnnounce').value = data.config.announcement || '';
       document.getElementById('cfgDlUrl').value = data.config.downloadUrl || '';
       document.getElementById('cfgDlUrl2').value = data.config.downloadUrl2 || '';
+      document.getElementById('cfgDlUrl3').value = data.config.downloadUrl3 || '';
       document.getElementById('cfgUpdUrl').value = data.config.updateUrl || '';
 
       allKeys = data.keys || [];
@@ -485,6 +487,7 @@
           announcement: document.getElementById('cfgAnnounce').value,
           downloadUrl: document.getElementById('cfgDlUrl').value,
           downloadUrl2: document.getElementById('cfgDlUrl2').value,
+          downloadUrl3: document.getElementById('cfgDlUrl3').value,
           updateUrl: document.getElementById('cfgUpdUrl').value
         })
       });
